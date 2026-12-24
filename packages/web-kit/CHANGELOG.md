@@ -1,5 +1,12 @@
 # @toyonix/web-kit
 
+## 0.1.7
+
+### Patch Changes
+
+- [`c3f5d4b`](https://github.com/ToYoNiX/web-kit/commit/c3f5d4b57307db163527d2f7e9caff2da636b3c1) Thanks [@ToYoNiX](https://github.com/ToYoNiX)! - `AppShell` loads the toyonix metrics script, which counts page views without cookies. To count clicks on
+  a link too, mark it with `data-metric="name"`. It does nothing on localhost.
+
 ## 0.1.6
 
 ### Patch Changes
