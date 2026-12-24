@@ -56,6 +56,20 @@ Configs: `export { default } from "@toyonix/web-kit/eslint"` (eslint.config.mjs)
 | `@toyonix/web-kit/tailwind.css`                          | all CSS + Tailwind theme mapped to the tokens                   |
 | `@toyonix/web-kit/eslint`, `/prettier`, `/tsconfig.json` | shared configs                                                  |
 
+## Components
+
+The [component guide](https://github.com/ToYoNiX/web-kit/blob/main/docs/components.md) shows every
+component with a picture, an example and its options.
+
+## Counting views and clicks
+
+`AppShell` loads the [web-metrics](https://github.com/ToYoNiX/web-metrics) script, which counts page views
+without cookies. To count clicks on a link or button too, give it a name:
+
+```tsx
+<LinkButton href="/cv.pdf" data-metric="cv">
+```
+
 ## Tool pages
 
 Editor-style pages (a canvas, panels, a toolbar) fill the window instead of scrolling. Give

@@ -9,6 +9,8 @@ The shared design system, components, configs, and CI for every toyonix static s
 - **Dispatcher:** [`sync-sites.yml`](.github/workflows/sync-sites.yml) redeploys every site after
   a kit release (and weekly).
 - **Showcase:** [`apps/showcase`](apps/showcase), every component built with the real package.
+- **Component guide:** [`docs/components.md`](docs/components.md), every component with a picture and an
+  example.
 
 New sites start from the `web-starter` template. Contributor and agent notes: [AGENTS.md](AGENTS.md).
 
@@ -20,6 +22,7 @@ npm ci
 npm run build   # build the package
 npm run dev     # showcase dev server
 npm run check   # everything CI runs
+npm run screenshots   # retake the pictures in docs/ (needs Firefox)
 ```
 
 ## Releasing

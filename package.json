@@ -13,6 +13,7 @@
     "build": "npm run build -w @toyonix/web-kit",
     "dev": "npm run dev -w showcase",
     "showcase": "npm run build && npm run build -w showcase",
+    "screenshots": "npm run showcase && node scripts/screenshots.mjs",
     "lint": "eslint .",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test -w @toyonix/web-kit && npm run test:scripts",

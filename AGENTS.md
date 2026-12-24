@@ -26,6 +26,8 @@ apps/showcase/         private Next app: every component, built with the real pa
                        ((site)/ normal pages, workspace/ the full-window tool page)
 .github/workflows/     ci, release, sync-sites (this repo) + site-ci, site-deploy (reusable)
 scripts/sync-sites.mjs the dispatcher that redeploys all sites
+scripts/screenshots.mjs takes the pictures for docs/components.md
+docs/components.md     the component guide, with pictures in docs/images/
 ```
 
 ## Commands
@@ -114,6 +116,10 @@ Dependencies point one way: `css` ← core ← `react` ← `next`.
 The visual direction is "Zine × Riso" (spec §5.2). Token values live in `src/css/tokens.css`;
 component styles in `src/css/components.css`. The showcase (`apps/showcase`) must keep
 rendering every component. Check it in both themes after visual changes.
+
+`docs/components.md` is the guide for people building sites. After adding a component or changing its
+props or look, update its section and its `<Shot>` in `apps/showcase/app/components/page.tsx`, then run
+`npm run screenshots` (it needs Firefox on your computer). `npm test` fails if one is missing.
 
 ## Gotchas
 

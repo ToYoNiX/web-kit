@@ -77,7 +77,7 @@ import {
   ZoomOutIcon,
 } from "@toyonix/web-kit/react";
 
-const ICONS = {
+export const ICONS = {
   PlusIcon,
   MinusIcon,
   CloseIcon,
