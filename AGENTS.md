@@ -31,11 +31,15 @@ scripts/sync-sites.mjs the dispatcher that redeploys all sites
 ## Commands
 
 ```sh
+nix develop   # dev shell: Node 24, npm, gh
 npm ci
 npm run check        # everything CI runs: format, lint, typecheck, tests, kit + showcase build
 npm run dev          # showcase dev server (build the kit first: npm run build)
 npm run changeset    # record a change (required for any behavior change to the package)
 ```
+
+The toolchain comes from `flake.nix`. To run one command without entering the shell, use
+`nix develop -c <command>`, e.g. `nix develop -c npm run check`.
 
 ## The canary
 

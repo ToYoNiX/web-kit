@@ -15,6 +15,7 @@ New sites start from the `web-starter` template. Contributor and agent notes: [A
 ## Development
 
 ```sh
+nix develop   # dev shell: Node 24, npm, gh
 npm ci
 npm run build   # build the package
 npm run dev     # showcase dev server
