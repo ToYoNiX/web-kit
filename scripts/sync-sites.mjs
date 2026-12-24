@@ -10,11 +10,11 @@
 // sites bake their build-time snapshot. Then all other sites deploy in parallel.
 import { appendFile } from "node:fs/promises";
 import { setTimeout as sleep } from "node:timers/promises";
+import { STILL_WAITING, waitForRun } from "./wait-for-run.mjs";
 
 const { GH_TOKEN, OWNER, KIT_VERSION, GITHUB_STEP_SUMMARY } = process.env;
 const TOPIC = process.env.TOPIC || "toyonix-site";
 const WORKFLOW = process.env.WORKFLOW || "deploy.yml";
-const RUN_TIMEOUT_MS = 30 * 60_000;
 const NPM_TIMEOUT_MS = 10 * 60_000;
 
 if (!GH_TOKEN) fail("GH_TOKEN is not set. Add the SITES_DISPATCH_TOKEN secret to web-kit.");
@@ -40,7 +40,10 @@ async function gh(path, init = {}) {
 
 async function ghJson(path) {
   const response = await gh(path);
-  if (!response.ok) throw new Error(`GET ${path}: ${response.status} ${await response.text()}`);
+  if (!response.ok) {
+    const error = new Error(`GET ${path}: ${response.status} ${await response.text()}`);
+    throw Object.assign(error, { status: response.status });
+  }
   return response.json();
 }
 
@@ -105,21 +108,11 @@ async function dispatch(repo) {
   throw new Error("dispatched, but couldn't find the run");
 }
 
-async function waitForRun(repo, runId) {
-  const deadline = Date.now() + RUN_TIMEOUT_MS;
-  while (Date.now() < deadline) {
-    const run = await ghJson(`/repos/${OWNER}/${repo.name}/actions/runs/${runId}`);
-    if (run.status === "completed") return { conclusion: run.conclusion, url: run.html_url };
-    await sleep(15_000);
-  }
-  return { conclusion: "timed_out", url: `https://github.com/${OWNER}/${repo.name}/actions/runs/${runId}` };
-}
-
 async function deploy(repo) {
   try {
     const runId = await dispatch(repo);
     console.log(`${repo.name}: dispatched run ${runId}`);
-    const result = await waitForRun(repo, runId);
+    const result = await waitForRun(() => ghJson(`/repos/${OWNER}/${repo.name}/actions/runs/${runId}`));
     console.log(`${repo.name}: ${result.conclusion}`);
     return { repo: repo.name, ...result };
   } catch (error) {
@@ -139,10 +132,12 @@ const results = [];
 if (root) results.push(await deploy(root));
 results.push(...(await Promise.all(others.map(deploy))));
 
-const failed = results.filter((result) => result.conclusion !== "success");
+const ICONS = { success: "✅", [STILL_WAITING]: "⏳" };
+const waiting = results.filter((result) => result.conclusion === STILL_WAITING);
+const failed = results.filter((result) => result.conclusion !== "success" && !waiting.includes(result));
 const rows = results.map(
   (r) =>
-    `| ${r.repo} | ${r.conclusion === "success" ? "✅" : "❌"} ${r.conclusion} | ${r.url ? `[run](${r.url})` : (r.detail ?? "")} |`,
+    `| ${r.repo} | ${ICONS[r.conclusion] ?? "❌"} ${r.conclusion} | ${r.url ? `[run](${r.url})` : (r.detail ?? "")} |`,
 );
 const summary = [
   `## Site redeploys${KIT_VERSION ? ` for @toyonix/web-kit@${KIT_VERSION}` : ""}`,
@@ -155,4 +150,7 @@ const summary = [
 if (GITHUB_STEP_SUMMARY) await appendFile(GITHUB_STEP_SUMMARY, summary);
 console.log(summary);
 
-if (failed.length) fail(`${failed.length} of ${results.length} site deploys did not succeed.`);
+const problems = [];
+if (failed.length) problems.push(`${failed.length} of ${results.length} site deploys did not succeed.`);
+if (waiting.length) problems.push(`${waiting.length} of ${results.length} are ${STILL_WAITING}.`);
+if (problems.length) fail(problems.join(" "));
