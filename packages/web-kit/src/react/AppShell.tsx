@@ -6,6 +6,12 @@ import { navApps, type Registry, type RegistryApp } from "../registry";
 import { ThemeToggle } from "./ThemeToggle";
 import { useRegistry } from "./use-registry";
 
+/**
+ * Counts page views, and clicks on links marked with `data-metric="name"`. Does nothing on localhost.
+ * Source: https://github.com/ToYoNiX/web-metrics
+ */
+const METRICS_SCRIPT = "https://web-metrics.toyonix.workers.dev/w.js";
+
 export interface AppShellProps {
   children: ReactNode;
   /** Build-time registry snapshot from `getRegistrySnapshot()`, so the nav is in the static HTML. */
@@ -94,6 +100,7 @@ export function AppShell({
     });
   }
 
+  const metrics = <script async src={METRICS_SCRIPT} />;
   const skipLink = (
     <a className="tx-skip-link" href="#main">
       Skip to content
@@ -131,6 +138,7 @@ export function AppShell({
   if (layout === "app") {
     return (
       <div className="tx-app-shell">
+        {metrics}
         {skipLink}
         {sharedHeader}
         {subnav}
@@ -143,6 +151,7 @@ export function AppShell({
 
   return (
     <>
+      {metrics}
       {skipLink}
       {sharedHeader}
       {subnav}

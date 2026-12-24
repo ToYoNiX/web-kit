@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppShell, Button, Card, CardGrid, TableOfContents, ThemeToggle } from "../src/react";
 import type { Registry } from "../src/registry";
@@ -55,6 +56,17 @@ describe("AppShell", () => {
     );
     expect(screen.getByRole("link", { name: "Brand New" }).getAttribute("href")).toBe("/brand-new/");
   });
+
+  it.each(["page", "app"] as const)(
+    "loads the metrics script once, without blocking (%s layout)",
+    (layout) => {
+      const html = renderToStaticMarkup(<AppShell layout={layout}>content</AppShell>);
+      const scripts = html.match(/<script[^>]*>/g) ?? [];
+      expect(scripts).toHaveLength(1);
+      expect(scripts[0]).toContain('src="https://web-metrics.toyonix.workers.dev/w.js"');
+      expect(scripts[0]).toContain("async");
+    },
+  );
 
   it("leaves out an app that asks not to be in the nav", () => {
     vi.stubEnv("NEXT_PUBLIC_APP_ID", "brand-new");
