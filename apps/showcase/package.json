@@ -14,7 +14,7 @@
     "@codemirror/view": "^6.43.15",
     "@toyonix/web-kit": "*",
     "codemirror": "^6.0.2",
-    "next": "^16.4.2",
+    "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
